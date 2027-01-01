@@ -179,6 +179,9 @@ function showSync() {
       action('exportLibrary', 'Export backup', 'tag') +
       action('import', 'Import JSON', 'tag') +
       action('export', 'Export bookmarks', 'tag') +
+      '<button type="button" data-do="exportJournal" class="tag" ' +
+      (lib.entries.size ? '' : 'disabled title="Add a journal entry to export it"') +
+      '>Export journal (.txt)</button>' +
       '</div>' +
       '<div class="cloudSection"><h3>' +
       ico('cloud') +
@@ -193,12 +196,19 @@ function showSync() {
       '</div>' +
       '<div class="footerNote"><span id="offlineStatus">' +
       safe(offlineStatus) +
-      '</span></div><div class="actions">' +
+      '</span></div>' +
+      (Catalogue.standalone
+        ? ''
+        : '<div class="portable"><p>Take both maps and all texts with you in one HTML file. Personal entries stay in your separate backup.</p>' +
+          action('downloadReader', ReaderDownload.label, 'tag') +
+          '<div id="downloadStatus" class="minor" role="status"></div></div>') +
+      '<div class="actions">' +
       action('library', ico('back') + ' Library', 'quiet') +
       '<a href="' +
       privacy +
       '" target="_blank" rel="noopener noreferrer">Privacy</a></div></section>'
   );
+  ReaderDownload.update();
   if ($('autoSync'))
     $('autoSync').onchange = (e) => {
       autoSync = e.target.checked;

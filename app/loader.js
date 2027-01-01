@@ -88,6 +88,7 @@ const Catalogue = (() => {
     start,
     loadVolume,
     all,
+    sources: () => ({ manifest, bytes }),
     standalone: !!embedded,
     complete: () => decoded.size === manifest.volumes.length,
   };

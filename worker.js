@@ -2,7 +2,7 @@
 // Generated for this Pages project by tools/site.py. Only this scope's
 // versioned caches and explicit static files are ever touched.
 const prefix = 'sf-atlas:' + self.registration.scope + ':';
-const name = prefix + 'f42b1853a789908c1df6';
+const name = prefix + 'ddf32524e04af9f14de2';
 const url = (file) => new URL(file, self.registration.scope).href;
 const assets = new Set([
   "app/art.js",
@@ -20,6 +20,7 @@ const assets = new Set([
   "app/library.js",
   "app/loader.js",
   "app/map.js",
+  "app/portable.js",
   "app/read.js",
   "app/routes.js",
   "app/storage.js",

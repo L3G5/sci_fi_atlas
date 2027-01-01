@@ -459,12 +459,15 @@ function openJournal(i = active, focus = '') {
   renderTab('journal');
   if (focus) $(focus)?.focus();
 }
-function downloadJSON(data, name) {
+function downloadFile(blob, name) {
   const a = document.createElement('a');
-  a.download = name + '.json';
-  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = name;
+  a.href = URL.createObjectURL(blob);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function downloadJSON(data, name) {
+  downloadFile(new Blob([data], { type: 'application/json' }), name + '.json');
 }
 function downloadList() {
   const works = [];
@@ -475,6 +478,33 @@ function downloadList() {
   downloadJSON(
     JSON.stringify({ atlas: 'Science Fiction Atlas', works }, null, 2),
     'my-science-fiction-reading-list'
+  );
+}
+function exportJournal() {
+  const entries = [...lib.entries].map(([id, entry]) => ({ id, entry, work: W[idIndex.get(id)] }));
+  entries.sort(
+    (a, b) =>
+      (b.entry.status?.date || '').localeCompare(a.entry.status?.date || '') ||
+      (a.work?.title || a.id).localeCompare(b.work?.title || b.id, 'en')
+  );
+  const lines = [
+    'Science Fiction Atlas · My reading journal',
+    today() + ' · ' + (entries.length === 1 ? '1 entry' : fmt(entries.length) + ' entries'),
+  ];
+  for (const { id, entry, work } of entries) {
+    lines.push('', '─'.repeat(48), '', work ? work.title + ' (' + work.year + ')' : id);
+    if (work) lines.push(work.author, atlasConfig.url + '#work=' + id);
+    if (entry.status)
+      lines.push(statusNames[entry.status.state] + (entry.status.date ? ' · ' + entry.status.date : ''));
+    if (entry.rating) lines.push('My rating · ' + entry.rating + '/5');
+    const names = (lib.memberships.get(id) || []).map((fid) => lib.folders.get(fid).name);
+    if (names.length) lines.push('Folders · ' + names.join(', '));
+    if (entry.review) lines.push('', 'Review', entry.review);
+    if (entry.note) lines.push('', 'Notes', entry.note);
+  }
+  downloadFile(
+    new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }),
+    'science-fiction-atlas-journal-' + today() + '.txt'
   );
 }
 function exportLibrary() {

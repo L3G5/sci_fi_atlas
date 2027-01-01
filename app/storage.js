@@ -97,9 +97,35 @@ function replaceLibrary(doc, refresh = true) {
   revision++;
   if (refresh && W) {
     update();
-    if (tab === 'journal' && active >= 0 && !editingEntry()) renderTab('journal', false);
+    // Sync may finish while a textarea has focus. Keep a live draft and its
+    // undo history when the change only affected the other journal field.
+    if (tab === 'journal' && active >= 0) {
+      if (!editingEntry()) renderTab('journal', false);
+      else {
+        const entry = entryFor(active);
+        for (const [id, field] of [
+          ['myNote', 'note'],
+          ['myReview', 'review'],
+        ]) {
+          const el = $(id),
+            text = entry[field] || '';
+          if (el && el.value !== text) el.value = text;
+        }
+        const target = document.activeElement;
+        target.addEventListener('blur', refreshJournalAfterEdit, { once: true });
+      }
+    }
     if ($('libraryPanel') && $('modal').open) showLibrary();
   }
+}
+function refreshJournalAfterEdit() {
+  // Let the next click finish before replacing controls such as the rating buttons.
+  setTimeout(() => {
+    if (tab !== 'journal' || active < 0) return;
+    if (editingEntry())
+      document.activeElement.addEventListener('blur', refreshJournalAfterEdit, { once: true });
+    else renderTab('journal', false);
+  }, 0);
 }
 async function readOtherTab() {
   if (storageType === 'memory' || !W) return;
@@ -115,9 +141,10 @@ async function readOtherTab() {
       deferredRead = true;
       return;
     }
-    const plan = L.merge([libraryDoc, L.unpack(text)]);
+    const other = L.unpack(text);
+    const plan = L.merge([libraryDoc, other]);
     if (plan.conflicts.length) {
-      flagLocalConflict(plan);
+      flagLocalConflict(other);
       return;
     }
     if (!L.equal(plan.proposed.clock, libraryDoc.clock)) replaceLibrary(plan.proposed);
@@ -125,15 +152,15 @@ async function readOtherTab() {
     storageWarning('Unable to read the latest library. Export your changes as a backup.');
   }
 }
-function flagLocalConflict(plan) {
-  localConflict = plan;
+function flagLocalConflict(other) {
+  localConflict = other;
   storageWarning('Another tab edited the same entry. Choose which version to keep.');
   if (!editingEntry() && !$('modal').open) reviewLocalConflicts();
 }
 function reviewLocalConflicts() {
   if (!localConflict) return;
   // Refresh the plan because typing may have continued after the conflict.
-  const plan = localConflict;
+  const plan = L.merge([libraryDoc, localConflict]);
   presentMerge(plan, 'Other tab', (doc) => {
     localConflict = null;
     replaceLibrary(doc);
@@ -153,9 +180,10 @@ function persistLibrary() {
   let proposed, conflict;
   function combine(text) {
     if (!text) return L.pack(libraryDoc);
-    const plan = L.merge([libraryDoc, L.unpack(text)]);
+    const other = L.unpack(text);
+    const plan = L.merge([libraryDoc, other]);
     if (plan.conflicts.length) {
-      conflict = plan;
+      conflict = other;
       return null;
     }
     proposed = plan.proposed;
