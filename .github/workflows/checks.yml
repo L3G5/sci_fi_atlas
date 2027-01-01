@@ -1,0 +1,44 @@
+name: Atlas checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate both maps, the attribution table and the offline manifest
+        run: |
+          python3 tools/catalogue.py
+          python3 tools/site.py --check --standalone build/Science-Fiction-Atlas.html
+          node --test tests/*.test.cjs
+      - name: Install browser test dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Test desktop, mobile, the standalone reader and simulated Drive
+        run: |
+          npm run test:browser
+          npm run test:offline
+          npm run test:drive
+      - name: Verify the deployed site and reload it with the network off
+        if: github.event_name != 'pull_request' && github.repository == 'L3G5/sci_fi_atlas'
+        env:
+          LIVE_URL: https://l3g5.github.io/sci_fi_atlas/
+        run: |
+          curl -fsS "${LIVE_URL}worker.js" -o build/deployed-worker.js
+          if cmp -s build/deployed-worker.js docs/worker.js; then
+            npm run test:browser
+          else
+            echo "::notice::Pages is serving an earlier release. Run this workflow again after publication."
+          fi
