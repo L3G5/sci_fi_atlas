@@ -14,6 +14,8 @@ const live = process.env.LIVE_URL;
 const standalone = process.argv[2] && path.resolve(process.argv[2]);
 const url = standalone ? pathToFileURL(standalone).href : live || local;
 const errors = [];
+// Allow one specific browser message only while its failure is being simulated.
+const expectedConsole = new WeakMap();
 const rootDir = path.join(root, 'build');
 fs.mkdirSync(rootDir, { recursive: true });
 function checkPage(p) {
@@ -24,6 +26,10 @@ function checkPage(p) {
   });
   p.on('console', (m) => {
     if (m.type() === 'error') {
+      if (expectedConsole.get(p)?.(m)) {
+        expectedConsole.delete(p);
+        return;
+      }
       errors.push(m.text().slice(0, 260));
       console.error(errors.at(-1));
     }
@@ -402,7 +408,7 @@ async function textCheck(p) {
   assert.deepEqual(report.bad, []);
   console.log('Rendered data check', report);
 }
-module.exports = { context, ready, open, finished, cmd, click, dismiss, errors };
+module.exports = { context, ready, open, finished, cmd, click, dismiss, errors, expectedConsole };
 if (require.main === module)
   (async () => {
     const browser = await playwright[process.env.ATLAS_BROWSER || 'chromium'].launch({

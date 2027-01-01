@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const playwright = require('playwright');
-const { context, open, finished, click, dismiss, errors } = require('./browser.cjs');
+const { context, open, finished, click, dismiss, errors, expectedConsole } = require('./browser.cjs');
 const fileName = 'science-fiction-atlas-library-v1.bin',
   scope = 'https://www.googleapis.com/auth/drive.appdata';
 const L = require('../docs/app/library.js');
@@ -181,7 +181,16 @@ async function note(p, text) {
     assert.equal(fileList().length, 1);
     console.log('Automatic sync, read-back verification and failed upload recovery');
     expire = true;
+    // Chromium also logs the synthetic response to the console. Firefox doesn't.
+    expectedConsole.set(
+      a,
+      (m) =>
+        m.location().url.startsWith('https://www.googleapis.com/drive/v3/files?') &&
+        m.text() === 'Failed to load resource: the server responded with a status of 401 (Unauthorized)'
+    );
     await sync(a);
+    expectedConsole.delete(a);
+    assert.equal(expire, false);
     assert.equal(await a.evaluate(() => GoogleArchive.ready()), false);
     assert.match(await a.innerText('#syncStatus'), /expired/);
     await dismiss(a);

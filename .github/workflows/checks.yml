@@ -5,6 +5,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      check_login:
+        description: Check the Google sign-in prompt in a fresh profile without entering credentials
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,3 +47,8 @@ jobs:
           else
             echo "::notice::Pages is serving an earlier release. Run this workflow again after publication."
           fi
+      - name: Check the Google sign-in prompt without entering credentials
+        if: >-
+          github.repository == 'L3G5/sci_fi_atlas' && github.ref == 'refs/heads/main' &&
+          (inputs.check_login || (github.event_name == 'push' && contains(github.event.head_commit.message, '[check-login]')))
+        run: node tests/login.cjs
