@@ -28,7 +28,7 @@ The **Expanded** map includes 5,538 works by 1,923 authors in 50 original langua
 
 ## Keeping your library
 
-You can read and save books without signing in. Your library starts in this browser profile. **Library → Backup & Drive** lets you export a private JSON backup, merge a backup or import an older Atlas reading list. Export before clearing site data, moving a standalone file or switching devices. Anyone with a copy of the backup can read it.
+You can read and save books without signing in. Your library starts in this browser profile. **Library → Backup & Drive** lets you export a private JSON backup, merge a backup or import an older Atlas reading list. Use **Export journal (.txt)** for a readable copy of your reviews, notes, dates, ratings and links to the books. Export a JSON backup before clearing site data, moving a standalone file or switching devices. Anyone with a copy of the backup can read it.
 
 Google Drive is optional. Use the cloud button on the hosted site, sign in, check the account and confirm the merge. The app asks about conflicting changes and offers to keep both versions of a text. You can enable automatic sync for the authorized session. No Google credentials belong in this repository.
 
@@ -38,7 +38,9 @@ The hosted reader shares the film catalogue's public web client on the same Page
 
 The hosted edition downloads its static files in the background where service workers are supported. Check for **Ready offline** in the backup panel before going offline. External links and Drive still need a connection.
 
-To create a self-contained HTML file, clone this repository and run the following with Python 3.10 or newer. All catalogue data and fonts are included.
+For a portable copy, choose the **cloud button → Download offline reader**. This creates a single HTML file of about 25 MB with both editions and the fonts. Your journal and saved searches stay out of the file.
+
+You can also build the same file from a clone of this repository using Python 3.10 or newer.
 
 ```sh
 python3 tools/site.py --standalone build/Science-Fiction-Atlas.html
@@ -73,7 +75,11 @@ npm run test:offline
 npm run test:drive
 ```
 
-Run `LIVE_URL=https://l3g5.github.io/sci_fi_atlas/ npm run test:browser` to check the hosted site, including a reload with the network disabled. The publishing branch is `gh-pages`. Its root is a snapshot of `docs/` on `main`. Only the public reader, catalogue and supporting static assets belong there.
+Run `LIVE_URL=https://l3g5.github.io/sci_fi_atlas/ npm run test:browser` to check the hosted site, including a reload with the network disabled. The optional sign-in check in [Atlas checks](https://github.com/L3G5/sci_fi_atlas/actions/workflows/checks.yml) opens Google's account prompt in a blank browser and stops before credentials.
+
+## Publishing a new version
+
+GitHub Pages serves the root of `gh-pages`, a snapshot of `docs/` on `main`. After refreshing the offline manifest, testing the reader and committing the changes on `main`, run `sh tools/publish.sh` in a full checkout with push access to `origin`. This checks the catalogue and site, then pushes both branches together. It refuses to replace an unfamiliar Pages snapshot or force-push a branch. Check the [Pages deployment and browser checks](https://github.com/L3G5/sci_fi_atlas/actions) after publishing.
 
 ## Sources, credit and reuse
 

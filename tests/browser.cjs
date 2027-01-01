@@ -387,6 +387,39 @@ async function mobile(p) {
   }
   console.log('Mobile reader, folder and filter dialogs, responsive widths 320–1280px');
 }
+async function downloadReader(p) {
+  await p.click('#cloud');
+  const [journalFile] = await Promise.all([p.waitForEvent('download'), click(p, 'exportJournal')]);
+  assert.match(journalFile.suggestedFilename(), /journal-.*\.txt$/);
+  const journal = fs.readFileSync(await journalFile.path(), 'utf8');
+  for (const expected of [
+    'Dune',
+    '4/5',
+    '2024-02-29',
+    'A test of patience',
+    'salt, spice & sand <b>private</b>',
+    'Next up',
+    '#work=9bf93c5dc57',
+  ])
+    assert.ok(journal.includes(expected), 'Journal missing ' + expected);
+  assert.ok(!journal.includes('undefined'));
+  const button = p.locator(cmd('downloadReader'));
+  if (standalone) {
+    assert.equal(await button.count(), 0);
+  } else {
+    const [download] = await Promise.all([p.waitForEvent('download', { timeout: 90000 }), button.click()]);
+    assert.equal(download.suggestedFilename(), 'Science-Fiction-Atlas.html');
+    const bytes = fs.readFileSync(await download.path());
+    assert.ok(bytes.length > 24000000 && bytes.length < 27000000);
+    assert.ok(!bytes.includes('salt, spice & sand'));
+    assert.ok(!bytes.includes('A test of patience'));
+    const portable = path.join(rootDir, 'Science-Fiction-Atlas.html');
+    if (fs.existsSync(portable))
+      assert.ok(bytes.equals(fs.readFileSync(portable)), 'Portable file differs from build');
+    console.log('Downloaded public reader excludes the journal and matches the standalone format');
+  }
+  await dismiss(p);
+}
 async function textCheck(p) {
   const report = await p.evaluate(async () => {
     await Catalogue.all();
@@ -433,6 +466,7 @@ if (require.main === module)
         await textCheck(page);
         console.log('Pages offline reload works');
       }
+      await downloadReader(page);
       await c.close();
       const phone = await context(browser, { width: 390, height: 844 });
       page = await phone.newPage();

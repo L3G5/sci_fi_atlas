@@ -252,6 +252,10 @@ function command(str) {
       return reviewLocalConflicts();
     case 'export':
       return downloadList();
+    case 'exportJournal':
+      return exportJournal();
+    case 'downloadReader':
+      return ReaderDownload.prepare();
     case 'exportLibrary':
       return exportLibrary();
     case 'import':

@@ -935,6 +935,23 @@ progress::-moz-progress-bar {
 .footerNote .icon {
   color: #a0d4ab;
 }
+#drivePanel .libraryLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+#drivePanel .libraryLinks .tag {
+  justify-content: center;
+  white-space: normal;
+}
+#drivePanel .portable p {
+  margin: 12px 0;
+  font-size: 13px;
+}
+#drivePanel .portable .tag {
+  padding: 8px 11px;
+  min-height: 36px;
+}
 .cloudSection {
   padding: 18px;
   border-radius: 10px;

@@ -242,6 +242,15 @@ function methods() {
     ' are CC0. ' +
     ext('https://openlibrary.org/', 'Open Library') +
     ' records show edition counts and reader ratings for matched works, with sample sizes. Different editions can be catalogued separately. Missing sales, ratings and printing figures are unknown. A language link identifies an encyclopedia article, not proof of a published translation.</p><p>The map, fonts and texts are bundled with this edition. External references need an internet connection. Your library stays in this browser unless you export it or opt into Drive sync. Open Library to manage your data.</p>' +
+    '<p>Explore the ' +
+    ext(atlasConfig.repository, 'reader source, data and build instructions') +
+    ' or browse the ' +
+    ext(atlasConfig.repository + '/blob/main/COVERAGE.md', 'coverage by language and source') +
+    '. The library and Drive tools adapt code from ' +
+    ext('https://github.com/L3G5/soviet_movies', 'the film catalogue') +
+    ' under ' +
+    ext(atlasConfig.repository + '/blob/main/0BSD.txt', '0BSD') +
+    '.</p>' +
     Object.entries(LICENSES)
       .map(
         ([name, txt]) =>

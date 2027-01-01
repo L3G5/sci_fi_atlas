@@ -242,6 +242,35 @@ async function note(p, text) {
     await finished(other);
     await d.waitForFunction(() => isSaved(active));
     console.log('JSON backups, legacy list import, malformed files and multi-tab browser storage');
+    // Keep both inputs focused to simulate overlapping drafts in the same browser.
+    await dismiss(d);
+    for (const p of [d, other]) {
+      await click(p, 'tab:journal');
+      await p.focus('#myNote');
+    }
+    await other.fill('#myNote', 'new text in the other tab');
+    await finished(other);
+    await d.fill('#myNote', 'the first draft');
+    await d.waitForFunction(() => !!localConflict);
+    // Open the choices in the same turn as another input, before IndexedDB catches up.
+    await d.evaluate(() => {
+      const note = $('myNote');
+      note.value = 'the very latest draft';
+      note.dispatchEvent(new Event('input'));
+      $('storageWarning').click();
+    });
+    await d.waitForSelector('[data-decision="both"]');
+    assert.match(await d.innerText('#dialogBody'), /the very latest draft/);
+    await d.click('[data-decision="both"]');
+    await finished(d);
+    await other.locator('#myNote').blur();
+    await other.waitForFunction(() => entryFor(active).note.includes('very latest'));
+    for (const p of [d, other]) {
+      const value = await p.inputValue('#myNote');
+      assert.ok(value.includes('new text in the other tab'));
+      assert.ok(value.includes('the very latest draft'));
+    }
+    console.log('Overlapping edits in two tabs retain the newest local draft');
     assert.deepEqual(errors, []);
     console.log('Drive and transfer checks passed.');
   } catch (e) {
