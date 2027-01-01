@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090f1a">
+<meta name="color-scheme" content="dark">
+<title>The Science Fiction Atlas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle fill='%2309121c' cx='16' cy='16' r='16'/%3E%3Cpath fill='%23f5cb84' d='M16 2Q17 15 30 16Q17 17 16 30Q15 17 2 16Q15 15 16 2'/%3E%3C/svg%3E">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Explore 5,538 works of science fiction on a constellation map, follow reading paths and keep a personal reading journal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app/style.css">
+<link rel="stylesheet" href="app/controls.css">
+</head>
+<body>
+<header id="mast">
+<button id="home" title="Return to the full atlas" aria-label="Science Fiction Atlas home">
+<svg class="brand" viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+<circle cx="26" cy="24" r="16"/><ellipse cx="26" cy="24" rx="26" ry="7" transform="rotate(-34 26 24)"/>
+<path d="M26 12C27 21 29 23 37 24C29 25 27 27 26 36C25 27 23 25 15 24C23 23 25 21 26 12Z" fill="currentColor" stroke="none"/><circle cx="40" cy="5" r="2" fill="currentColor" stroke="none"/>
+</svg><span>Science Fiction Atlas</span>
+</button>
+<button id="edition" data-do="editions" aria-label="Choose edition" title="Choose edition"><span id="editionTitle">Expanded</span><i data-icon="down"></i></button>
+<nav id="nav" aria-label="Main"><button data-view="map" class="active">Map</button><button data-view="index">Index</button><button data-view="sources">Sources</button></nav>
+<div id="searchbar"><label id="querybox"><span data-icon="search"></span><input type="search" id="query" aria-controls="suggest" placeholder="Search titles, authors, themes…" autocomplete="off" aria-label="Search titles, authors and themes" spellcheck="false"><kbd>/</kbd></label><div id="suggest" class="float" hidden></div></div>
+<div id="utilities">
+<button data-do="tabs" id="openTabs" title="Open tabs (T)" aria-label="Open tabs"><i data-icon="windows"></i><span id="tabCount">0</span></button>
+<button id="saved" data-do="library" title="My library" aria-label="My library"><i data-icon="library"></i><span class="saveText">Library</span><span id="savedCount" hidden></span></button>
+<button data-do="sync" id="cloud" title="Library backup and Google Drive" aria-label="Backup and Google Drive"><i data-icon="cloud"></i></button>
+</div>
+</header>
+<button id="storageWarning" data-do="sync" hidden></button>
+<main id="desk">
+<div id="workspace">
+<section id="finder" aria-label="Filters">
+<div id="facetbar"><button data-facet="cluster"><span data-icon="constellation"></span><span>All themes</span><i data-icon="down"></i></button><button data-facet="lang"><span data-icon="globe"></span><span>All languages</span><i data-icon="down"></i></button><button data-facet="form"><span data-icon="book"></span><span>All forms</span><i data-icon="down"></i></button><button data-facet="more" aria-label="More filters"><span data-icon="settings"></span><span>Filters</span></button><button id="reset" hidden>Clear</button></div>
+
+</section>
+<div id="mapview">
+<div id="sky">
+<canvas id="chart" tabindex="0" role="application" aria-label="Interactive constellation map. Drag to pan and use the wheel or plus and minus keys to zoom. Arrow keys move between works. Enter opens a work. All works are available from the index."></canvas>
+<div id="tips" hidden></div>
+<div id="mapcount" aria-live="polite"></div><div id="mapBadges" hidden></div>
+<div id="maptools" class="toolgroup">
+<button data-do="background" aria-label="Open in background tabs" title="Open in background tabs (G)" aria-pressed="false"><i data-icon="newTab"></i></button>
+<button data-do="mapOptions" title="Map display options" aria-label="Map display options"><i data-icon="eye"></i></button>
+<button data-do="in" aria-label="Zoom in" title="Zoom in (+)"><i data-icon="plus"></i></button>
+<button data-do="out" aria-label="Zoom out" title="Zoom out (−)"><i data-icon="minus"></i></button>
+<button data-do="fit" aria-label="Fit map" title="Fit map (0)"><i data-icon="fit"></i></button>
+</div>
+<div id="lower"><button data-do="tours" class="frost" title="Reading paths" aria-label="Reading paths"><i data-icon="book"></i> Reading paths</button><button id="stopRoute" data-do="clearPath" class="frost" aria-label="Clear path" title="Clear path" hidden><i data-icon="close"></i> Clear path</button><button id="surprise" data-do="random" class="frost" title="Surprise me" aria-label="Surprise me"><i data-icon="shuffle"></i> Surprise me</button><button data-do="help" class="frost" title="How to read the map" aria-label="How to read the map"><i data-icon="help"></i></button></div>
+<div id="mapblank" hidden><h2>No matching works</h2><button data-do="clear" class="cta">Clear filters</button></div>
+</div>
+<section id="timebar" aria-label="Publication year range">
+<div class="yearinfo"><span class="cap">Publication year</span><span id="rangeLabel"></span></div>
+<div id="hist"><canvas id="bars"></canvas><div id="track"></div><div id="interval"></div>
+<input id="from" aria-label="Earliest publication year" type="range" step="1">
+<input id="to" aria-label="Latest publication year" type="range" step="1">
+<div id="ticks"></div></div>
+<button id="resetYears" class="icon" title="Reset dates" aria-label="Reset dates"><i data-icon="undo"></i></button>
+</section>
+</div>
+<section id="indexview" hidden>
+<div class="indexhead"><h1 id="indexTitle">Index</h1><span id="indexTotal"></span><select id="sort" aria-label="Sort index"><option value="title">Title A–Z</option><option value="author">Author A–Z</option><option value="year">Earliest first</option><option value="-year">Newest first</option><option value="importance">Map prominence</option><option value="score">My rating</option><option value="recent">Recently read</option><option value="community">Open Library rating</option><option value="popular">Most ratings</option></select></div>
+<div id="indexbadges"></div><div id="bulk"></div><div id="list" class="scroller"></div>
+</section>
+</div>
+<aside id="reader" aria-label="Selected work" hidden></aside>
+<section id="sourcesview" class="scroller" hidden></section>
+</main>
+<dialog id="modal"><div id="dialogBody"></div></dialog>
+<div id="notice" role="status" hidden></div>
+<div id="splash" role="status"><svg viewBox="0 0 54 48" aria-hidden="true" class="brand" fill="none" stroke="currentColor"><circle cx="26" cy="24" r="16"/><ellipse cx="26" cy="24" rx="26" ry="7" transform="rotate(-34 26 24)"/><path d="M26 12C27 21 29 23 37 24C29 25 27 27 26 36C25 27 23 25 15 24C23 23 25 21 26 12Z" fill="currentColor"/><circle cx="40" cy="5" r="2"/></svg><span>Science Fiction Atlas</span><small id="progressText">Opening the atlas…</small><progress id="progress"></progress><button id="retry" class="cta" hidden>Try again</button></div>
+<div id="announce" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<noscript><style>#splash,#mast,#desk{display:none!important}</style><div style="padding:32px;font:20px/1.6 system-ui">Open this HTML file in a browser with JavaScript enabled to explore the offline map. The downloadable archive also contains the full work records as JSON.</div></noscript>
+<script src="assets/fflate.js"></script>
+<!-- inline-data -->
+<script src="app/config.js"></script>
+<script src="app/library.js"></script>
+<script src="app/drive.js"></script>
+<script src="app/loader.js"></script>
+<script src="app/base.js"></script>
+<script src="app/find.js"></script>
+<script src="app/art.js"></script>
+<script src="app/routes.js"></script>
+<script src="app/read.js"></script>
+<script src="app/map.js"></script>
+<script src="app/browse.js"></script>
+<script src="app/guides.js"></script>
+<script src="app/history.js"></script>
+<script src="app/filters.js"></script>
+<script src="app/storage.js"></script>
+<script src="app/collection.js"></script>
+<script src="app/sync.js"></script>
+<script src="app/tabs.js"></script>
+<script src="app/events.js"></script>
+</body></html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+ <defs>
+  <linearGradient id="sky" x2=".7" y2="1"><stop stop-color="#172941"/><stop offset="1" stop-color="#080e18"/></linearGradient>
+  <linearGradient id="star" x2=".7" y2="1"><stop stop-color="#ffedc0"/><stop offset="1" stop-color="#e0ab66"/></linearGradient>
+ </defs>
+ <rect width="96" height="96" fill="url(#sky)"/>
+ <g fill="none" stroke="url(#star)" stroke-width="2.2">
+  <circle cx="48" cy="48" r="25"/><ellipse cx="48" cy="48" rx="41" ry="11" transform="rotate(-34 48 48)"/>
+ </g>
+ <circle cx="71" cy="17" r="3.5" fill="#ffe1a9"/>
+ <path d="M48 26C50 41 52 45 67 48C52 51 50 55 48 70C46 55 44 51 29 48C44 45 46 41 48 26Z" fill="url(#star)"/>
+</svg>

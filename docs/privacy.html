@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Privacy · Science Fiction Atlas</title>
+<link rel="icon" href="icon.svg">
+<style>
+@font-face{font-family:Atlas;src:url(assets/fonts/ui.woff2);font-display:swap}
+@font-face{font-family:Page;src:url(assets/fonts/display.woff2);font-display:swap}
+html{color-scheme:dark;background:#080e18;color:#d7deea}
+body{margin:0 auto;max-width:46rem;padding:2rem 1.3rem 5rem;font:16px/1.7 Atlas,system-ui,sans-serif}
+h1,h2{font:500 2rem/1.1 Page,serif;color:#f2f1ec;letter-spacing:-.02em;margin:1.3em 0 .4em}
+h1{font-size:clamp(2.5rem,6vw,4rem);margin-top:.8em}
+a{color:#e8c38b;text-underline-offset:3px}code{overflow-wrap:anywhere;font-size:.92em}
+nav a{display:flex;align-items:center;gap:10px;font-weight:500;text-decoration:none}
+img{border-radius:9px}
+</style>
+</head>
+<body>
+<nav><a href="./"><img width="42" height="42" alt="" src="icon.svg">Science Fiction Atlas</a></nav>
+<main>
+<h1>Privacy &amp; your library</h1>
+<p>You can use the atlas without an account. Searches run on your device. The app has no analytics, advertising, public profiles or public reviews.</p>
+<h2>In this browser</h2>
+<p>The atlas saves bookmarks, folders, saved searches, finish dates, ratings, notes and reviews to IndexedDB or local storage. Display preferences stay in this browser. Open works and reading positions use session storage for the current tab. A work link contains catalogue identifiers and view information. It does not include your journal.</p>
+<p>Anyone who uses this browser profile may be able to see your entries. Other sites under the same web origin can share access to browser storage. Your library and exported backups are not separately encrypted by the app.</p>
+<h2>Hosting and offline reading</h2>
+<p>GitHub Pages receives requests for site files and catalogue volumes, which can indicate groups of works you open. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. Where supported, the browser caches the atlas for offline use. The app never uploads library entries to the public repository. External references open separately and are covered by their sites’ policies.</p>
+<h2>Optional Google Drive sync</h2>
+<p>Choosing Connect loads Google Identity Services. The only Drive permission requested is <code>https://www.googleapis.com/auth/drive.appdata</code>. It lets the app read and write its <a href="https://developers.google.com/workspace/drive/api/guides/appdata">hidden application data</a>. The sign-in client is shared with the owner's film catalogue. This atlas only lists and manages files named <code>science-fiction-atlas-library-v1.bin</code>. The film library uses a different filename.</p>
+<p>Google supplies a display name and account identifier to help you check the selected account. The browser saves the identifier after a successful merge to warn you about account changes. The short-lived access token is held in this tab’s memory. Disconnect clears the session in this tab.</p>
+<p>After you confirm the merge, the browser reads your Atlas copies, combines library edits, asks about conflicts and uploads the merged library directly to Google Drive as needed. It verifies each upload before removing superseded copies. Optional sync on changes lasts for this tab's authorized session. Your open tabs, catalogue texts and local display settings stay out of the library backup. See <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</p>
+<h2>Backups and deletion</h2>
+<p>In Library, choose Backup &amp; Drive to export a JSON backup or import a library. Keep exported files private. To remove the cloud copy, disable sync on other devices and use Delete Atlas copy from Drive. Disconnecting alone keeps both copies. You can also <a href="https://myaccount.google.com/connections">revoke Google access</a>. Removing the shared app's entire data folder can affect the film catalogue too.</p>
+<p>To clear local copies, close the atlas and use your browser’s site data controls. Clearing data for a shared origin can remove other sites’ data at that origin. Delete downloaded backup files separately.</p>
+<h2>Questions</h2>
+<p>Contact the maintainer through <a href="https://github.com/L3G5/sci_fi_atlas/issues">GitHub issues</a>. Issues are public. Keep personal notes, tokens, account information and backup files out of reports.</p>
+</main>
+</body>
+</html>

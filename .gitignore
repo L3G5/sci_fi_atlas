@@ -1,0 +1,10 @@
+/build/
+node_modules/
+*.log
+*.py[cod]
+__pycache__/
+.DS_Store
+.env*
+*library*.json
+my-science-fiction-reading-list*.json
+science-fiction-atlas-*.json
